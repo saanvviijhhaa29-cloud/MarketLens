@@ -1,8 +1,9 @@
 
+
 import pandas as pd
 
 
-STANDARD_COLUMNS = [
+STOCK_COLUMNS = [
     "Date",
     "Symbol",
     "Open",
@@ -12,43 +13,106 @@ STANDARD_COLUMNS = [
     "Volume"
 ]
 
+INDEX_COLUMNS = [
+    "Date",
+    "Open",
+    "High",
+    "Low",
+    "Close"
+]
+
+COLUMN_MAPPING = {
+    "Date": "Date",
+    "Symbol": "Symbol",
+    "Open": "Open",
+    "High": "High",
+    "Low": "Low",
+    "Close": "Close",
+    "Volume": "Volume",
+    "Shares Traded": "Shares Traded",
+    "Turnover (₹ Cr)": "Turnover (₹ Cr)"
+}
+
+
+def standardize_columns(df):
+
+    df = df.copy()
+
+    # Remove spaces around column names
+    df.columns = df.columns.str.strip()
+
+    # Apply consistent column names
+    df = df.rename(columns=COLUMN_MAPPING)
+
+    return df
+
 
 def standardize_stock_data(df):
 
-    # Work on a copy
-    df = df.copy()
-
-    # Remove extra spaces from column names
-    df.columns = df.columns.str.strip()
-
-    # Standardise column names
-    df.columns = [column.title() for column in df.columns]
+    df = standardize_columns(df)
 
     # Check required columns
-    for column in STANDARD_COLUMNS:
-        if column not in df.columns:
-            raise ValueError(f"Missing column: {column}")
+    missing = [
+        col for col in STOCK_COLUMNS
+        if col not in df.columns
+    ]
 
-    # Keep only standard columns in the correct order
-    df = df[STANDARD_COLUMNS]
+    if missing:
+        raise ValueError(f"Missing columns: {missing}")
+
+    # Keep standard columns
+    df = df[STOCK_COLUMNS].copy()
 
     # Convert data types
-    df["Date"] = pd.to_datetime(df["Date"])
-    df["Symbol"] = df["Symbol"].astype(str).str.strip().str.upper()
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
 
-    price_columns = ["Open", "High", "Low", "Close"]
+    df["Symbol"] = (
+        df["Symbol"]
+        .astype(str)
+        .str.strip()
+        .str.upper()
+    )
 
-    for column in price_columns:
-        df[column] = df[column].astype(float)
+    numeric_columns = ["Open", "High", "Low", "Close", "Volume"]
 
-    df["Volume"] = df["Volume"].astype("int64")
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
 
-    # Sort records
-    df = df.sort_values(by=["Symbol", "Date"])
+    # Sort data
+    df = df.sort_values(["Symbol", "Date"])
 
-    # Reset index
-    df = df.reset_index(drop=True)
+    return df.reset_index(drop=True)
 
-    print("Data standardisation completed!")
 
-    return df
+def standardize_index_data(df):
+
+    df = standardize_columns(df)
+
+    # Check required columns
+    missing = [
+        col for col in INDEX_COLUMNS
+        if col not in df.columns
+    ]
+
+    if missing:
+        raise ValueError(f"Missing columns: {missing}")
+
+    # Preserve additional index fields such as
+    # Shares Traded and Turnover (₹ Cr).
+    df = df.copy()
+
+    # Convert dates
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+
+    # Convert numeric columns
+    for col in df.columns:
+        if col != "Date":
+            df[col] = pd.to_numeric(
+                df[col].astype(str).str.replace(",", ""),
+                errors="coerce"
+            )
+
+    # Sort chronologically
+    df = df.sort_values("Date")
+
+    return df.reset_index(drop=True)

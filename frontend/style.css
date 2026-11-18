@@ -1,0 +1,1152 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+
+:root {
+
+    --ink: #17211d;
+    --muted: #77817a;
+    --paper: #f4f6f2;
+    --card: #ffffff;
+    --line: #e2e8e1;
+
+    --green: #27835b;
+    --red: #b65353;
+
+    --sidebar: #17211d;
+
+}
+
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+
+html {
+
+    scroll-behavior: smooth;
+
+}
+
+
+body {
+
+    margin: 0;
+
+    background: var(--paper);
+
+    color: var(--ink);
+
+    font-family: 'DM Sans', sans-serif;
+
+}
+
+
+.layout {
+
+    min-height: 100vh;
+
+}
+
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+
+.sidebar {
+
+    position: fixed;
+
+    inset: 0 auto 0 0;
+
+    width: 250px;
+
+    padding: 28px 18px;
+
+    background: var(--sidebar);
+
+    color: #f5f7f3;
+
+    display: flex;
+
+    flex-direction: column;
+
+    z-index: 5;
+
+}
+
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    color: white;
+
+    font: 800 21px Manrope, sans-serif;
+
+    text-decoration: none;
+
+    letter-spacing: -.7px;
+
+}
+
+
+.brand span {
+
+    color: #a9b5ac;
+
+    font-weight: 500;
+
+}
+
+
+.nav-label {
+
+    color: #839087;
+
+    margin: 54px 10px 13px;
+
+    font-size: 10px;
+
+    letter-spacing: 1.7px;
+
+    font-weight: 700;
+
+}
+
+
+.nav-link {
+
+    display: flex;
+
+    gap: 13px;
+
+    align-items: center;
+
+    padding: 13px 12px;
+
+    margin: 3px 0;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    color: #b6c0b8;
+
+    font-size: 13px;
+
+    transition: .2s;
+
+}
+
+
+.nav-link span {
+
+    width: 17px;
+
+    text-align: center;
+
+}
+
+
+.nav-link:hover,
+.nav-link.active {
+
+    background: #2a3931;
+
+    color: white;
+
+}
+
+
+.sidebar-bottom {
+
+    margin-top: auto;
+
+}
+
+
+.benchmark {
+
+    border: 1px solid #3a4940;
+
+    border-radius: 12px;
+
+    padding: 14px;
+
+    color: #9aa79d;
+
+    font-size: 9px;
+
+    line-height: 1.8;
+
+    letter-spacing: 1.3px;
+
+}
+
+
+.benchmark strong {
+
+    display: block;
+
+    color: white;
+
+    font: 700 20px Manrope;
+
+    letter-spacing: 0;
+
+}
+
+
+.benchmark small {
+
+    font-size: 10px;
+
+    letter-spacing: 0;
+
+}
+
+
+.disclaimer {
+
+    color: #849188;
+
+    font-size: 10px;
+
+    line-height: 1.6;
+
+    margin: 16px 4px 0;
+
+}
+
+
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+
+.main {
+
+    margin-left: 250px;
+
+    max-width: 1600px;
+
+    padding: 36px clamp(22px, 4vw, 64px) 24px;
+
+}
+
+
+.topbar,
+.section-heading,
+.panel-heading {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 16px;
+
+}
+
+
+.topbar {
+
+    padding-bottom: 30px;
+
+    border-bottom: 1px solid var(--line);
+
+}
+
+
+.eyebrow {
+
+    color: #879188;
+
+    margin: 0 0 8px;
+
+    font-size: 10px;
+
+    letter-spacing: 1.7px;
+
+    font-weight: 700;
+
+}
+
+
+h1,
+h2,
+h3 {
+
+    font-family: Manrope, sans-serif;
+
+    letter-spacing: -.7px;
+
+}
+
+
+h1 {
+
+    font-size: clamp(25px, 3vw, 34px);
+
+    margin-bottom: 0;
+
+}
+
+
+h2 {
+
+    font-size: 24px;
+
+    margin: 0;
+
+}
+
+
+h3 {
+
+    font-size: 16px;
+
+    margin: 0 0 5px;
+
+}
+
+
+.status {
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+}
+
+
+.status-dot {
+
+    display: inline-block;
+
+    width: 7px;
+
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: var(--green);
+
+    margin-right: 6px;
+
+}
+
+
+
+/* =========================
+   SECTIONS
+========================= */
+
+
+.section {
+
+    padding-top: 34px;
+
+    scroll-margin-top: 20px;
+
+}
+
+
+.section-heading {
+
+    margin-bottom: 18px;
+
+}
+
+
+.date-label,
+.tag {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+}
+
+
+.tag {
+
+    border: 1px solid var(--line);
+
+    border-radius: 20px;
+
+    padding: 6px 9px;
+
+    letter-spacing: 1px;
+
+}
+
+
+
+/* =========================
+   METRIC CARDS
+========================= */
+
+
+.metrics-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 13px;
+
+}
+
+
+.metric-card,
+.panel {
+
+    background: var(--card);
+
+    border: 1px solid var(--line);
+
+    border-radius: 13px;
+
+}
+
+
+.metric-card {
+
+    min-height: 118px;
+
+    padding: 18px;
+
+}
+
+
+.metric-card p {
+
+    color: var(--muted);
+
+    font-size: 9px;
+
+    letter-spacing: 1.1px;
+
+    font-weight: 700;
+
+    margin-bottom: 13px;
+
+}
+
+
+.metric-card strong {
+
+    display: block;
+
+    font: 700 23px Manrope, sans-serif;
+
+    letter-spacing: -.8px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.metric-card small {
+
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    margin-top: 7px;
+
+}
+
+
+.positive {
+
+    color: var(--green) !important;
+
+}
+
+
+.negative {
+
+    color: var(--red) !important;
+
+}
+
+
+
+/* =========================
+   PANELS AND CHARTS
+========================= */
+
+
+.panel {
+
+    padding: 20px;
+
+    margin-top: 14px;
+
+}
+
+
+.panel-heading p {
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    margin: 0;
+
+}
+
+
+.chart-wrap {
+
+    position: relative;
+
+    height: 280px;
+
+    margin-top: 22px;
+
+}
+
+
+
+/* =========================
+   YEARLY PERFORMANCE
+========================= */
+
+
+.yearly-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-top: 18px;
+
+}
+
+
+.year-card {
+
+    background: var(--paper);
+
+    border-radius: 9px;
+
+    padding: 13px;
+
+}
+
+
+.year-card span {
+
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+}
+
+
+.year-card strong {
+
+    display: block;
+
+    font: 700 17px Manrope;
+
+    margin-top: 6px;
+
+}
+
+
+
+/* =========================
+   TECHNICAL ANALYSIS
+========================= */
+
+
+.technical-grid {
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+}
+
+
+
+/* =========================
+   PROBABILITY ANALYSIS
+========================= */
+
+
+.probability-grid {
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    margin-top: 20px;
+
+}
+
+
+.probability-grid .metric-card {
+
+    min-height: 105px;
+
+}
+
+
+
+/* =========================
+   RISK ANALYSIS
+========================= */
+
+
+.muted-note {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.7;
+
+    margin: 16px 0 0;
+
+}
+
+
+
+/* =========================
+   ML PREDICTION
+========================= */
+
+
+.prediction-card {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 30px;
+
+    padding: 24px;
+
+    background: #1c2a22;
+
+    color: white;
+
+    border-radius: 14px;
+
+}
+
+
+.prediction-card .eyebrow {
+
+    color: #a4b7a9;
+
+}
+
+
+.prediction-card h3 {
+
+    font-size: 25px;
+
+    margin: 14px 0 8px;
+
+}
+
+
+.prediction-date {
+
+    color: #aab8ae;
+
+    font-size: 11px;
+
+}
+
+
+.probability-list {
+
+    align-self: center;
+
+}
+
+
+.probability-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    font-size: 11px;
+
+    margin: 9px 0;
+
+    color: #dce5de;
+
+}
+
+
+.probability-track {
+
+    height: 7px;
+
+    background: #405047;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+}
+
+
+.probability-track span {
+
+    display: block;
+
+    height: 100%;
+
+    width: 0;
+
+    border-radius: 10px;
+
+    transition: width .4s ease;
+
+}
+
+
+.positive-bar {
+
+    background: #6fc294;
+
+}
+
+
+.negative-bar {
+
+    background: #d47b7b;
+
+}
+
+
+.disclaimer-main {
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    line-height: 1.6;
+
+    margin: 12px 2px;
+
+}
+
+
+
+/* =========================
+   MODEL EVALUATION
+========================= */
+
+
+.evaluation-info {
+
+    background: #edf3ee;
+
+    border-color: #dce8df;
+
+}
+
+
+.evaluation-info p {
+
+    color: #53665a;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+
+    margin: 4px 0;
+
+}
+
+
+.evaluation-subheading {
+
+    margin-top: 24px;
+
+    margin-bottom: 14px;
+
+}
+
+
+.evaluation-subheading h3 {
+
+    margin: 0;
+
+}
+
+
+.evaluation-grid {
+
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+}
+
+
+
+/* =========================
+   CONFUSION MATRIX
+========================= */
+
+
+.confusion-container {
+
+    max-width: 520px;
+
+    margin: 24px auto 10px;
+
+}
+
+
+.matrix-labels,
+.matrix-row {
+
+    display: grid;
+
+    grid-template-columns: 1.2fr 1fr 1fr;
+
+    gap: 8px;
+
+    align-items: stretch;
+
+    margin-bottom: 8px;
+
+    text-align: center;
+
+}
+
+
+.matrix-labels strong,
+.matrix-row > strong {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+}
+
+
+.matrix-cell {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    min-height: 65px;
+
+    background: #edf3ee;
+
+    border: 1px solid #dce8df;
+
+    border-radius: 9px;
+
+    color: var(--ink);
+
+    font: 700 22px Manrope, sans-serif;
+
+}
+
+
+.matrix-explanation {
+
+    display: flex;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 18px;
+
+    margin-top: 16px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+}
+
+
+
+/* =========================
+   FOOTER
+========================= */
+
+
+footer {
+
+    border-top: 1px solid var(--line);
+
+    margin-top: 42px;
+
+    padding: 20px 0 8px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+}
+
+
+
+/* =========================
+   LOADING
+========================= */
+
+
+.loading {
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    padding: 12px;
+
+}
+
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+
+@media (max-width: 1050px) {
+
+    .sidebar {
+
+        width: 210px;
+
+    }
+
+
+    .main {
+
+        margin-left: 210px;
+
+    }
+
+
+    .metrics-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+
+    .yearly-grid {
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    }
+
+
+    .probability-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+
+    .evaluation-grid {
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    }
+
+}
+
+
+
+@media (max-width: 700px) {
+
+    .sidebar {
+
+        position: static;
+
+        width: 100%;
+
+        min-height: auto;
+
+        padding: 17px;
+
+        flex-direction: row;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        flex-wrap: wrap;
+
+    }
+
+
+    .nav-label,
+    .sidebar-bottom {
+
+        display: none;
+
+    }
+
+
+    .brand {
+
+        margin-bottom: 12px;
+
+    }
+
+
+    .nav-link {
+
+        padding: 8px 9px;
+
+        margin: 0;
+
+        font-size: 11px;
+
+    }
+
+
+    .nav-link span {
+
+        display: none;
+
+    }
+
+
+    .main {
+
+        margin-left: 0;
+
+        padding: 22px 16px;
+
+    }
+
+
+    .topbar {
+
+        align-items: flex-start;
+
+    }
+
+
+    .metrics-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 9px;
+
+    }
+
+
+    .metric-card {
+
+        padding: 13px;
+
+        min-height: 105px;
+
+    }
+
+
+    .metric-card strong {
+
+        font-size: 19px;
+
+    }
+
+
+    .section-heading {
+
+        align-items: flex-end;
+
+    }
+
+
+    .date-label {
+
+        max-width: 110px;
+
+        text-align: right;
+
+    }
+
+
+    .prediction-card {
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+
+        padding: 19px;
+
+    }
+
+
+    .chart-wrap {
+
+        height: 230px;
+
+    }
+
+
+    .probability-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+
+    .evaluation-grid {
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    }
+
+
+    .matrix-labels,
+    .matrix-row {
+
+        grid-template-columns: 1fr 1fr 1fr;
+
+    }
+
+
+    .matrix-cell {
+
+        min-height: 55px;
+
+    }
+
+}

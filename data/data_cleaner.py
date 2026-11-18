@@ -1,36 +1,58 @@
 
+
 import pandas as pd
+
+
+PRICE_COLUMNS = ["Open", "High", "Low", "Close"]
+
+STOCK_REQUIRED_COLUMNS = [
+    "Date", "Symbol", "Open",
+    "High", "Low", "Close", "Volume"
+]
+
+INDEX_REQUIRED_COLUMNS = [
+    "Date", "Open", "High", "Low", "Close"
+]
 
 
 def clean_stock_data(df):
 
-    # Work on a copy so the original dataset stays unchanged
     df = df.copy()
 
-    # Standardize column names
+    # Standardise column names
     df.columns = df.columns.str.strip()
 
-    # Remove duplicate records
-    df = df.drop_duplicates(subset=["Date", "Symbol"])
-
-    # Remove rows with missing essential values
-    required_columns = [
-        "Date", "Symbol", "Open",
-        "High", "Low", "Close", "Volume"
+    # Check required columns
+    missing = [
+        col for col in STOCK_REQUIRED_COLUMNS
+        if col not in df.columns
     ]
 
-    df = df.dropna(subset=required_columns)
+    if missing:
+        raise ValueError(f"Missing columns: {missing}")
+
+    # Convert data types
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+
+    numeric_columns = PRICE_COLUMNS + ["Volume"]
+
+    for col in numeric_columns:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    # Remove missing values
+    df = df.dropna(subset=STOCK_REQUIRED_COLUMNS)
+
+    # Remove duplicates
+    df = df.drop_duplicates(subset=["Date", "Symbol"])
 
     # Remove invalid prices
-    price_columns = ["Open", "High", "Low", "Close"]
+    for col in PRICE_COLUMNS:
+        df = df[df[col] > 0]
 
-    for column in price_columns:
-        df = df[df[column] > 0]
-
-    # Volume cannot be negative
+    # Remove negative volume
     df = df[df["Volume"] >= 0]
 
-    # Check logical price relationships
+    # Validate OHLC relationships
     df = df[
         (df["High"] >= df["Low"]) &
         (df["High"] >= df["Open"]) &
@@ -39,13 +61,58 @@ def clean_stock_data(df):
         (df["Low"] <= df["Close"])
     ]
 
-    # Sort data
-    df = df.sort_values(by=["Symbol", "Date"])
+    # Sort records
+    df = df.sort_values(["Symbol", "Date"])
 
-    # Reset row numbering
-    df = df.reset_index(drop=True)
+    return df.reset_index(drop=True)
 
-    print("Data cleaning completed!")
-    print("Remaining records:", len(df))
 
-    return df
+def clean_index_data(df):
+
+    df = df.copy()
+
+    # Standardise column names
+    df.columns = df.columns.str.strip()
+
+    # Check required columns
+    missing = [
+        col for col in INDEX_REQUIRED_COLUMNS
+        if col not in df.columns
+    ]
+
+    if missing:
+        raise ValueError(f"Missing columns: {missing}")
+
+    # Convert data types
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+
+    for col in df.columns:
+        if col != "Date":
+            df[col] = pd.to_numeric(
+                df[col].astype(str).str.replace(",", ""),
+                errors="coerce"
+            )
+
+    # Remove missing essential values
+    df = df.dropna(subset=INDEX_REQUIRED_COLUMNS)
+
+    # Remove duplicate dates
+    df = df.drop_duplicates(subset=["Date"])
+
+    # Remove invalid prices
+    for col in PRICE_COLUMNS:
+        df = df[df[col] > 0]
+
+    # Validate OHLC relationships
+    df = df[
+        (df["High"] >= df["Low"]) &
+        (df["High"] >= df["Open"]) &
+        (df["High"] >= df["Close"]) &
+        (df["Low"] <= df["Open"]) &
+        (df["Low"] <= df["Close"])
+    ]
+
+    # Sort chronologically
+    df = df.sort_values("Date")
+
+    return df.reset_index(drop=True)
