@@ -47,6 +47,10 @@
             <span>◎</span> ML Prediction
         </a>
 
+        <a class="nav-link" href="#historical-intelligence">
+            <span>◷</span> Historical Intelligence
+        </a>
+
         <a class="nav-link" href="#evaluation">
             <span>▦</span> Model Evaluation
         </a>
@@ -295,8 +299,6 @@
             </div>
 
 
-            <!-- RISK METRICS -->
-
             <div id="risk-grid" class="metrics-grid">
 
                 Loading risk metrics...
@@ -482,7 +484,286 @@
 
 
 
-        <!-- 6. MODEL EVALUATION -->
+        <!-- 6. HISTORICAL INTELLIGENCE -->
+
+        <section id="historical-intelligence" class="section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="eyebrow">HISTORICAL MACHINE LEARNING</p>
+
+                    <h2>Historical Market Intelligence</h2>
+
+                </div>
+
+            </div>
+
+
+            <article class="panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h3>Analyse a Historical Trading Date</h3>
+
+                        <p>
+                            Select a date to estimate the NIFTY 50's
+                            direction over the following five trading sessions.
+                        </p>
+
+                    </div>
+
+                    <span class="tag">5-SESSION OUTLOOK</span>
+
+                </div>
+
+
+                <!-- DATE INPUT -->
+
+                <div class="historical-date-controls">
+
+                    <label for="historical-date">
+                        Select Historical Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="historical-date"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        id="historical-predict-btn"
+                    >
+                        Analyse Date
+                    </button>
+
+                </div>
+
+
+                <!-- STATUS MESSAGE -->
+
+                <p
+                    id="historical-status"
+                    class="muted-note"
+                    aria-live="polite"
+                >
+                    Choose a trading date and select Analyse Date.
+                </p>
+
+
+                <!-- RESULTS -->
+
+                <div id="historical-results" hidden>
+
+
+                    <!-- ENSEMBLE PREDICTION -->
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>Combined Ensemble Prediction</h3>
+
+                            <p>
+                                Equal-weight combination of three
+                                machine learning models.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="metrics-grid">
+
+                        <article class="metric-card">
+
+                            <p>PREDICTED DIRECTION</p>
+
+                            <strong id="historical-direction">—</strong>
+
+                            <small>Next five trading sessions</small>
+
+                        </article>
+
+
+                        <article class="metric-card">
+
+                            <p>POSITIVE PROBABILITY</p>
+
+                            <strong id="historical-positive-probability">
+                                —
+                            </strong>
+
+                            <small>Model-estimated probability</small>
+
+                        </article>
+
+
+                        <article class="metric-card">
+
+                            <p>NON-POSITIVE PROBABILITY</p>
+
+                            <strong id="historical-nonpositive-probability">
+                                —
+                            </strong>
+
+                            <small>Model-estimated probability</small>
+
+                        </article>
+
+
+                        <article class="metric-card">
+
+                            <p>TRAINING RECORDS</p>
+
+                            <strong id="historical-training-records">
+                                —
+                            </strong>
+
+                            <small>Historical training samples</small>
+
+                        </article>
+
+                    </div>
+
+
+
+                    <!-- INDIVIDUAL MODEL PREDICTIONS -->
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>Individual Model Predictions</h3>
+
+                            <p>
+                                Compare the outputs of all three algorithms.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="historical-model-results"
+                        class="metrics-grid"
+                    >
+
+                        <!-- Model cards generated by JavaScript -->
+
+                    </div>
+
+
+
+                    <!-- MODEL AGREEMENT -->
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>Model Agreement</h3>
+
+                            <p>
+                                Voting summary across the three models.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <article class="metric-card">
+
+                        <p>MODEL VOTING SUMMARY</p>
+
+                        <strong id="historical-model-agreement">
+                            —
+                        </strong>
+
+                        <small>
+                            Agreement between the three models
+                        </small>
+
+                    </article>
+
+
+
+                    <!-- ACTUAL HISTORICAL OUTCOME -->
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>Actual Historical Outcome</h3>
+
+                            <p>
+                                Compare the prediction with the actual
+                                movement over the next five sessions.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="metrics-grid">
+
+                        <article class="metric-card">
+
+                            <p>ACTUAL 5-DAY RETURN</p>
+
+                            <strong id="historical-actual-return">
+                                —
+                            </strong>
+
+                            <small>Actual percentage return</small>
+
+                        </article>
+
+
+                        <article class="metric-card">
+
+                            <p>ACTUAL DIRECTION</p>
+
+                            <strong id="historical-actual-direction">
+                                —
+                            </strong>
+
+                            <small>Actual market direction</small>
+
+                        </article>
+
+                    </div>
+
+
+                </div>
+
+            </article>
+
+
+            <p class="disclaimer-main">
+
+                This experimental model estimates return direction,
+                not an exact future percentage return.
+
+                Historical outcomes are shown only for comparison.
+
+                Model probabilities are not guarantees or investment advice.
+
+            </p>
+
+        </section>
+
+
+
+        <!-- 7. MODEL EVALUATION -->
 
         <section id="evaluation" class="section">
 

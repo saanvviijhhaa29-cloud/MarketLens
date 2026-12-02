@@ -1,5 +1,6 @@
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, send_from_directory, request
+from ml.historical_predict import predict_for_historical_date
 
 from backend.dashboard_service import (
     get_market_data,
@@ -83,6 +84,38 @@ def prediction():
 def evaluation():
 
     return jsonify(get_evaluation_data())
+
+
+@app.route("/api/historical-prediction", methods=["GET"])
+def historical_prediction():
+
+    selected_date = request.args.get("date")
+
+    if not selected_date:
+        return jsonify({
+            "error": "Please select a date."
+        }), 400
+
+    try:
+
+        result = predict_for_historical_date(selected_date)
+
+        return jsonify(result), 200
+
+    except ValueError as error:
+
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    except Exception as error:
+
+        print("Historical prediction error:", error)
+
+        return jsonify({
+            "error": "Unable to generate historical prediction."
+        }), 500
+
 
 
 if __name__ == "__main__":

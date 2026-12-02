@@ -6,7 +6,8 @@ const API = {
     probability: "/api/probability",
     performance: "/api/performance",
     prediction: "/api/prediction",
-    evaluation: "/api/evaluation"
+    evaluation: "/api/evaluation",
+    historical: "/api/historical-prediction"
 };
 
 const charts = {};
@@ -17,12 +18,15 @@ const charts = {};
 async function fetchJSON(url) {
 
     const response = await fetch(url);
+    const data = await response.json();
 
     if (!response.ok) {
-        throw new Error(`${url} returned HTTP ${response.status}`);
+        throw new Error(
+            data.error || `${url} returned HTTP ${response.status}`
+        );
     }
 
-    return response.json();
+    return data;
 }
 
 
@@ -250,8 +254,6 @@ async function loadRisk() {
         ).join("");
 
 
-    // Risk profile chart
-
     createChart("riskChart", {
 
         type: "bar",
@@ -271,7 +273,7 @@ async function loadRisk() {
 
                 data: [
                     data.daily_volatility,
-                    data.annual_volatility,
+                    data.annualised_volatility,
                     Math.abs(data.maximum_drawdown),
                     data.downside_deviation
                 ],
@@ -363,8 +365,6 @@ async function loadProbability() {
         ).join("");
 
 
-    // Probability chart
-
     createChart("probabilityChart", {
 
         type: "bar",
@@ -452,11 +452,8 @@ async function loadPerformance() {
     const data = await fetchJSON(API.performance);
 
     const monthly = data.monthly_returns || [];
-
     const yearly = data.yearly_returns || [];
 
-
-    // Yearly returns
 
     document.getElementById("yearly-performance").innerHTML =
 
@@ -483,8 +480,6 @@ async function loadPerformance() {
 
             : '<p class="loading">No yearly data returned.</p>';
 
-
-    // Monthly chart
 
     createChart("monthlyChart", {
 
@@ -599,7 +594,6 @@ async function loadEvaluation() {
     const data = await fetchJSON(API.evaluation);
 
     const model = data.logistic_regression;
-
     const baseline = data.majority_baseline;
 
 
@@ -607,18 +601,12 @@ async function loadEvaluation() {
         `Test records: ${data.sample_count} · Classification threshold: ${data.threshold}`;
 
 
-    // Evaluation metric cards
-
     const metrics = [
 
         ["Accuracy", model.accuracy],
-
         ["Precision", model.precision],
-
         ["Recall", model.recall],
-
         ["F1 Score", model.f1_score],
-
         ["Balanced Accuracy", model.balanced_accuracy]
 
     ];
@@ -635,8 +623,6 @@ async function loadEvaluation() {
 
         ).join("");
 
-
-    // Model versus baseline chart
 
     createChart("evaluationChart", {
 
@@ -718,8 +704,6 @@ async function loadEvaluation() {
     });
 
 
-    // Confusion matrix
-
     const matrix = model.confusion_matrix;
 
     const tn = matrix[0][0];
@@ -755,6 +739,179 @@ async function loadEvaluation() {
         </div>
 
     `;
+
+}
+
+
+/* 8. HISTORICAL INTELLIGENCE */
+
+async function predictHistoricalDate() {
+
+    const dateInput = document.getElementById("historical-date");
+    const button = document.getElementById("historical-predict-btn");
+    const status = document.getElementById("historical-status");
+    const results = document.getElementById("historical-results");
+
+    if (!dateInput || !button || !status || !results) {
+        console.error("Historical Intelligence HTML elements are missing.");
+        return;
+    }
+
+    const selectedDate = dateInput.value;
+
+    if (!selectedDate) {
+        status.textContent = "Please select a date first.";
+        return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Analysing historical market data...";
+    results.hidden = true;
+
+    try {
+
+        const data = await fetchJSON(
+            `${API.historical}?date=${encodeURIComponent(selectedDate)}`
+        );
+
+        const positive =
+            Number(data.positive_probability) * 100;
+
+        const nonPositive =
+            Number(data.non_positive_probability) * 100;
+
+
+        // Overall prediction
+        document.getElementById("historical-direction").textContent =
+            data.direction;
+
+        document.getElementById("historical-positive-probability").textContent =
+            `${positive.toFixed(2)}%`;
+
+        document.getElementById("historical-nonpositive-probability").textContent =
+            `${nonPositive.toFixed(2)}%`;
+
+        document.getElementById("historical-training-records").textContent =
+            data.training_records;
+
+
+        // Actual five-day result
+        document.getElementById("historical-actual-return").textContent =
+            data.actual_return_5d !== null
+                ? `${formatNumber(data.actual_return_5d)}%`
+                : "Not available";
+
+
+        let actualDirection = "Not available";
+
+        if (data.actual_direction !== null) {
+
+            actualDirection =
+                Number(data.actual_direction) === 1
+                    ? "Positive"
+                    : "Non-Positive";
+
+        }
+
+        document.getElementById("historical-actual-direction").textContent =
+            actualDirection;
+
+
+        // Individual model predictions
+        const models = data.individual_models;
+
+        const modelContainer = document.getElementById(
+            "historical-model-results"
+        );
+
+        if (models && modelContainer) {
+
+            modelContainer.innerHTML = Object.entries(models).map(
+                ([name, model]) => {
+
+                    const modelPositive =
+                        Number(model.positive_probability) * 100;
+
+                    const modelNonPositive =
+                        Number(model.non_positive_probability) * 100;
+
+                    const predictionClass =
+                        Number(model.prediction) === 1
+                            ? "positive"
+                            : "negative";
+
+                    return `
+                        <article class="metric-card">
+
+                            <p>${name}</p>
+
+                            <strong class="${predictionClass}">
+                                ${model.direction}
+                            </strong>
+
+                            <small>
+                                Positive: ${modelPositive.toFixed(2)}%
+                            </small>
+
+                            <small>
+                                Non-Positive: ${modelNonPositive.toFixed(2)}%
+                            </small>
+
+                        </article>
+                    `;
+
+                }
+
+            ).join("");
+
+        }
+
+
+        // Model agreement
+        const agreementElement = document.getElementById(
+            "historical-model-agreement"
+        );
+
+        if (agreementElement) {
+
+            agreementElement.textContent =
+                `${data.positive_votes}/3 positive votes · ` +
+                `${data.non_positive_votes}/3 non-positive votes · ` +
+                data.agreement;
+
+        }
+
+
+        results.hidden = false;
+
+        status.textContent =
+            `Analysis completed for ${data.date}.`;
+
+    } catch (error) {
+
+        console.error("Historical prediction error:", error);
+
+        status.textContent =
+            error.message || "Unable to generate prediction.";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+/* INITIALIZE HISTORICAL INTELLIGENCE */
+
+function initializeHistoricalPrediction() {
+
+    const button = document.getElementById("historical-predict-btn");
+
+    if (button) {
+        button.addEventListener("click", predictHistoricalDate);
+    }
 
 }
 
@@ -810,4 +967,10 @@ async function loadDashboard() {
 
 /* INITIALIZE */
 
-document.addEventListener("DOMContentLoaded", loadDashboard);
+document.addEventListener("DOMContentLoaded", () => {
+
+    loadDashboard();
+
+    initializeHistoricalPrediction();
+
+});

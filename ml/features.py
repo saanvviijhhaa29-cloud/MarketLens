@@ -11,6 +11,7 @@ from indicators.volatility import calculate_volatility
 FEATURE_COLUMNS = [
     "Daily_Return",
     "Return_5D",
+    "Return_10D",
     "Return_20D",
     "Close_vs_SMA20",
     "Close_vs_SMA50",
@@ -18,32 +19,36 @@ FEATURE_COLUMNS = [
     "RSI",
     "MACD_Normalized",
     "MACD_Histogram_Normalized",
-    "Volatility_20D"
+    "Volatility_20D",
+    "Volatility_5D",
+    "Momentum_5D",
+    "Momentum_10D",
+    "Momentum_20D",
+    "High_Low_Range",
+    "Volume_Change"
 ]
 
 
 def create_features(df=None):
 
-    # 1. Load historical market data
     if df is None:
         df = load_nifty_data()
 
     df = df.copy()
 
-    # 2. Calculate technical indicators
+    # Technical indicators
     df = calculate_moving_averages(df)
     df = calculate_rsi(df)
     df = calculate_macd(df)
     df = calculate_volatility(df)
 
-    # 3. Calculate historical returns
+    # Returns
     df["Daily_Return"] = df["Close"].pct_change()
-
     df["Return_5D"] = df["Close"].pct_change(5)
-
+    df["Return_10D"] = df["Close"].pct_change(10)
     df["Return_20D"] = df["Close"].pct_change(20)
 
-    # 4. Compare closing price with moving averages
+    # Moving average relationships
     df["Close_vs_SMA20"] = (
         df["Close"] / df["SMA_20"] - 1
     )
@@ -56,7 +61,7 @@ def create_features(df=None):
         df["Close"] / df["EMA_20"] - 1
     )
 
-    # 5. Normalize MACD values
+    # MACD
     df["MACD_Normalized"] = (
         df["MACD"] / df["Close"]
     )
@@ -65,18 +70,50 @@ def create_features(df=None):
         df["MACD_Histogram"] / df["Close"]
     )
 
-    # 6. Use 20-day rolling volatility
+    # Volatility
     df["Volatility_20D"] = df["Volatility_20D"]
 
-    # 7. Calculate future five-trading-day return
+    df["Volatility_5D"] = (
+        df["Daily_Return"].rolling(5).std()
+    )
+
+    # Momentum
+    df["Momentum_5D"] = (
+        df["Close"] / df["Close"].shift(5) - 1
+    )
+
+    df["Momentum_10D"] = (
+        df["Close"] / df["Close"].shift(10) - 1
+    )
+
+    df["Momentum_20D"] = (
+        df["Close"] / df["Close"].shift(20) - 1
+    )
+
+    # Daily high-low price range
+    if "High" in df.columns and "Low" in df.columns:
+        df["High_Low_Range"] = (
+            (df["High"] - df["Low"]) / df["Close"]
+        )
+    else:
+        df["High_Low_Range"] = 0
+
+    # Volume change, if volume data exists
+    if "Volume" in df.columns:
+        df["Volume_Change"] = (
+            df["Volume"].pct_change()
+        )
+    else:
+        df["Volume_Change"] = 0
+
+    # Five-trading-session future return
     df["Future_Return_5D"] = (
         df["Close"].shift(-5) / df["Close"] - 1
     )
 
-    # 8. Create target labels
-    # 1 = Positive future return
-    # 0 = Zero or negative future return
-
+    # Target:
+    # 1 = Positive return
+    # 0 = Non-positive return
     df["Target"] = pd.Series(
         pd.NA,
         index=df.index,
@@ -89,34 +126,14 @@ def create_features(df=None):
         df.loc[known_targets, "Future_Return_5D"] > 0
     ).astype(int)
 
-    # 9. Display feature information
-    print("\n===== ML FEATURE ENGINEERING =====")
-
+    print("\n===== FEATURE ENGINEERING =====")
+    print("Total features:", len(FEATURE_COLUMNS))
+    print("Feature columns:", FEATURE_COLUMNS)
     print("Total records:", len(df))
+    print("Usable feature records:",
+          df.dropna(subset=FEATURE_COLUMNS).shape[0])
 
-    print("Number of features:", len(FEATURE_COLUMNS))
-
-    print("\nFeature columns:")
-    for feature in FEATURE_COLUMNS:
-        print("-", feature)
-
-    print("\nTarget distribution:")
+    print("\n===== TARGET DISTRIBUTION =====")
     print(df["Target"].value_counts(dropna=True))
 
-    print("\nFeature engineering completed.")
-
     return df
-
-
-if __name__ == "__main__":
-
-    feature_data = create_features()
-
-    print("\n===== FEATURE DATA PREVIEW =====")
-
-    print(
-        feature_data[
-            ["Date"] + FEATURE_COLUMNS +
-            ["Future_Return_5D", "Target"]
-        ].tail(10)
-    )
